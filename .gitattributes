@@ -1,0 +1,21 @@
+# Normalize text files
+* text=auto eol=lf
+
+# Linux scripts
+*.sh text eol=lf
+Dockerfile text eol=lf
+
+# Windows scripts
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary files
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.mp3 binary
+*.wav binary
+*.flac binary
+*.pt binary
+*.pth binary
+*.onnx binary
