@@ -1,0 +1,13 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Environment variables
+.env
+.env.local
+
+# SoundScape audio and ML files
+backend/uploads/
+backend/weights/
+datasets/
