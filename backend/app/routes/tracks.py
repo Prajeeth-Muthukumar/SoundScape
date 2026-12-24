@@ -1,6 +1,7 @@
 from fastapi import APIRouter, UploadFile, File, HTTPException
 from pathlib import Path
 from uuid import uuid4
+from app.services.audio import get_audio_info
 
 router = APIRouter(
     prefix="/tracks",
@@ -15,7 +16,7 @@ MAX_FILE_SIZE = 20 * 1024 * 1024
 
 
 @router.post("/", status_code=201)
-async def upload_track(file: UploadFile = File(...)):
+def upload_track(file: UploadFile = File(...)):
     original_name = file.filename or ""
     extension = Path(original_name).suffix.lower()
 
@@ -25,12 +26,12 @@ async def upload_track(file: UploadFile = File(...)):
             detail="Only MP3 and WAV files are allowed"
         )
 
-    content = await file.read(MAX_FILE_SIZE + 1)
+    content = file.file.read(MAX_FILE_SIZE + 1)
 
     if len(content) > MAX_FILE_SIZE:
         raise HTTPException(
             status_code=413,
-            detail="File size exceeds 20 MB"
+            detail="File size exceeds 20 MiB"
         )
 
     if not content:
@@ -45,10 +46,28 @@ async def upload_track(file: UploadFile = File(...)):
 
     file_path.write_bytes(content)
 
+    try:
+        audio_info = get_audio_info(file_path)
+
+    except Exception as exc:
+        file_path.unlink(missing_ok=True)
+
+        detail = (
+            str(exc)
+            if isinstance(exc, ValueError)
+            else "Unable to decode audio file"
+        )
+
+        raise HTTPException(
+            status_code=400,
+            detail=detail
+        ) from exc
+
     return {
         "message": "Audio uploaded successfully",
         "track_id": track_id,
         "original_filename": original_name,
         "stored_filename": filename,
-        "size_bytes": len(content)
+        "size_bytes": len(content),
+        "audio_info": audio_info
     }

@@ -8,6 +8,15 @@ type UploadResult = {
   original_filename: string;
   stored_filename: string;
   size_bytes: number;
+
+  audio_info: {
+    duration: number;
+    original_sample_rate: number;
+    channels: number;
+    analysis_sample_rate: number;
+    analysis_duration: number;
+    sample_count: number;
+  };
 };
 
 export default function Home() {
@@ -98,21 +107,40 @@ export default function Home() {
         )}
 
         {result && (
-          <div className="mt-6">
-            <p className="text-green-500 font-semibold">
-              {result.message}
-            </p>
+          <div className="mt-6 border-t pt-4 space-y-2">
+            <h3 className="text-xl font-semibold">
+              Audio Information
+            </h3>
 
-            <p className="mt-2 break-all">
-              Filename: {result.original_filename}
+            <p>
+              Duration: {result.audio_info.duration} seconds
             </p>
 
             <p>
-              Size: {(result.size_bytes / 1024 / 1024).toFixed(2)} MiB
+              Sample Rate: {result.audio_info.original_sample_rate} Hz
             </p>
 
-            <p className="break-all">
-              Track ID: {result.track_id}
+            <p>
+              Channels: {result.audio_info.channels === 1
+                ? "Mono"
+                : result.audio_info.channels === 2
+                  ? "Stereo"
+                  : result.audio_info.channels}
+            </p>
+
+            <p>
+              Analysis Sample Rate:
+              {" "}{result.audio_info.analysis_sample_rate} Hz
+            </p>
+
+            <p>
+              Analysis Duration:
+              {" "}{result.audio_info.analysis_duration} seconds
+            </p>
+
+            <p>
+              Samples:
+              {" "}{result.audio_info.sample_count.toLocaleString()}
             </p>
           </div>
         )}
